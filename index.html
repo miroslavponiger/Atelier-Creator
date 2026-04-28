@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Atelier Creator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/app.js" defer></script>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-bubble">AC</div>
+        <div>
+          <p class="eyebrow">Client-side Image Editor</p>
+          <h1>Atelier Creator</h1>
+          <p class="subtitle">AI editor obrázkov, vrstiev, meme textov a kreatívnych efektov.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="ai-badge">✨ AI Powered</span>
+        <button id="undoBtn" class="header-btn">↩ Undo</button>
+        <button id="downloadBtn" class="header-download">Export PNG</button>
+        <a href="../index.html" class="back-button" id="backButton">← Portál</a>
+      </div>
+    </header>
+
+    <main class="studio-layout">
+
+      <nav class="tool-dock">
+        <button class="dock-btn active" data-panel="imagePanel">
+          <span>🖼️</span>
+          <strong>Obrázok</strong>
+        </button>
+
+        <button class="dock-btn" data-panel="layersPanel">
+          <span>📚</span>
+          <strong>Vrstvy</strong>
+        </button>
+
+        <button class="dock-btn" data-panel="textPanel">
+          <span>🔤</span>
+          <strong>Text</strong>
+        </button>
+
+        <button class="dock-btn" data-panel="effectsPanel">
+          <span>🎨</span>
+          <strong>Efekty</strong>
+        </button>
+
+        <button class="dock-btn ai-dock" data-panel="aiPanel">
+          <span>🤖</span>
+          <strong>AI Studio</strong>
+        </button>
+
+        <button class="dock-btn" data-panel="exportPanel">
+          <span>⬇️</span>
+          <strong>Export</strong>
+        </button>
+      </nav>
+
+      <section class="canvas-workspace">
+        <div class="canvas-topbar">
+          <div>
+            <h2>Náhľad editora</h2>
+            <p id="statusText">Najprv nahraj hlavný obrázok alebo nastav farebné pozadie.</p>
+          </div>
+
+          <div class="status-pill" id="statusPill">
+            Čakám na projekt
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="editorCanvas" width="1000" height="650"></canvas>
+        </div>
+
+        <div class="shortcut-bar">
+          <span>Move: ťahaj vrstvu</span>
+          <span>Resize: pravý dolný bod</span>
+          <span>Rotate: horný bod</span>
+          <span>Ctrl+C / Ctrl+V / Ctrl+X / Ctrl+Z</span>
+        </div>
+      </section>
+
+      <aside class="smart-panel">
+
+        <section class="panel-view active" id="imagePanel">
+          <div class="panel-heading">
+            <span class="panel-icon">🖼️</span>
+            <div>
+              <h2>Hlavný obrázok</h2>
+              <p>Nahraj obrázok alebo vytvor projekt iba s farebným pozadím.</p>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <label for="mainImageUpload">Nahrať hlavný obrázok</label>
+            <input type="file" id="mainImageUpload" accept="image/*" />
+
+            <label for="backgroundColor">Farba pozadia</label>
+            <input type="color" id="backgroundColor" value="#ffffff" />
+
+            <button id="applyBackgroundBtn" class="main-btn full-btn">Použiť farebné pozadie ako základ</button>
+            <button id="transparentBackgroundBtn" class="secondary-btn full-btn">Transparentné pozadie</button>
+
+            <button id="removeMainBgBtn" class="ai-btn full-btn">✨ Odstrániť pozadie hlavného obrázka</button>
+          </div>
+
+          <div class="hint-box">
+            <strong>Tip:</strong> môžeš začať len s farebným pozadím a potom pridať vrstvy, text, emoji alebo meme.
+          </div>
+        </section>
+
+        <section class="panel-view" id="layersPanel">
+          <div class="panel-heading">
+            <span class="panel-icon">📚</span>
+            <div>
+              <h2>Vrstvy</h2>
+              <p>Pridaj ďalšie obrázky ako pohyblivé objekty.</p>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <label for="layerImageUpload">Nahrať obrázky ako vrstvy</label>
+            <input type="file" id="layerImageUpload" accept="image/*" multiple />
+
+            <div id="layerLibrary" class="layer-library">
+              <p class="empty-gallery">Zatiaľ nemáš nahraté žiadne vrstvy.</p>
+            </div>
+          </div>
+
+          <div class="control-card selected-layer-box">
+            <h3>Vybraná vrstva</h3>
+            <p id="selectedInfo" class="selected-info">Nie je vybraná žiadna vrstva.</p>
+
+            <button id="duplicateLayerBtn" class="main-btn full-btn">Duplikovať vrstvu</button>
+            <button id="bringForwardBtn" class="secondary-btn full-btn">Dať dopredu</button>
+            <button id="sendBackwardBtn" class="secondary-btn full-btn">Dať dozadu</button>
+            <button id="deleteLayerBtn" class="danger-btn full-btn">Vymazať vrstvu</button>
+          </div>
+        </section>
+
+        <section class="panel-view" id="textPanel">
+          <div class="panel-heading">
+            <span class="panel-icon">🔤</span>
+            <div>
+              <h2>Text & Emoji</h2>
+              <p>Pridaj text, emoji alebo popisky ako samostatné vrstvy.</p>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <label for="textInput">Text</label>
+            <input type="text" id="textInput" placeholder="Napíš text..." maxlength="60" />
+
+            <label for="textColor">Farba textu</label>
+            <input type="color" id="textColor" value="#ffffff" />
+
+            <label for="textSize">Veľkosť textu <span id="textSizeValue">44px</span></label>
+            <input type="range" id="textSize" min="20" max="140" value="44" />
+
+            <button id="addTextBtn" class="main-btn full-btn">Pridať text</button>
+          </div>
+
+          <div class="control-card">
+            <label for="emojiSelect">Emoji</label>
+            <select id="emojiSelect">
+              <option value="🔥">🔥 Fire</option>
+              <option value="⭐">⭐ Star</option>
+              <option value="❤️">❤️ Heart</option>
+              <option value="😎">😎 Cool</option>
+              <option value="🚀">🚀 Rocket</option>
+              <option value="🎨">🎨 Art</option>
+              <option value="✨">✨ Sparkle</option>
+              <option value="📸">📸 Photo</option>
+              <option value="💎">💎 Diamond</option>
+              <option value="⚡">⚡ Energy</option>
+            </select>
+
+            <button id="addEmojiBtn" class="main-btn full-btn">Pridať emoji</button>
+          </div>
+        </section>
+
+        <section class="panel-view" id="effectsPanel">
+          <div class="panel-heading">
+            <span class="panel-icon">🎨</span>
+            <div>
+              <h2>Efekty</h2>
+              <p>Rýchle filtre a profesionálne farebné štýly.</p>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <div class="slider-row">
+              <label for="brightness">Jas <span id="brightnessValue">100%</span></label>
+              <input type="range" id="brightness" min="0" max="200" value="100" />
+            </div>
+
+            <div class="slider-row">
+              <label for="contrast">Kontrast <span id="contrastValue">100%</span></label>
+              <input type="range" id="contrast" min="0" max="200" value="100" />
+            </div>
+
+            <div class="slider-row">
+              <label for="saturation">Saturácia <span id="saturationValue">100%</span></label>
+              <input type="range" id="saturation" min="0" max="200" value="100" />
+            </div>
+
+            <div class="slider-row">
+              <label for="grayscale">Čiernobiele <span id="grayscaleValue">0%</span></label>
+              <input type="range" id="grayscale" min="0" max="100" value="0" />
+            </div>
+          </div>
+
+          <div class="effect-section">
+            <h3>Creative presets</h3>
+
+            <div class="preset-grid">
+              <button class="preset-btn" data-preset="normal">Normal</button>
+              <button class="preset-btn" data-preset="cinematic">Cinematic</button>
+              <button class="preset-btn" data-preset="vintage">Vintage</button>
+              <button class="preset-btn" data-preset="dream">Dream</button>
+
+              <button class="preset-btn neon-chip" data-preset="neon">Neon</button>
+              <button class="preset-btn dramatic-chip" data-preset="dramatic">Dramatic</button>
+              <button class="preset-btn retro-chip" data-preset="retro">Retro</button>
+              <button class="preset-btn cyber-chip" data-preset="cyberpunk">Cyberpunk</button>
+
+              <button class="preset-btn glow-chip" data-preset="softGlow">Soft Glow</button>
+              <button class="preset-btn bw-chip" data-preset="blackWhite">Black & White</button>
+              <button class="preset-btn sunset-chip" data-preset="warmSunset">Warm Sunset</button>
+              <button class="preset-btn blue-chip" data-preset="coolBlue">Cool Blue</button>
+
+              <button class="preset-btn vivid-chip" data-preset="vivid">Vivid</button>
+              <button class="preset-btn dark-chip" data-preset="darkMood">Dark Mood</button>
+              <button class="preset-btn pop-chip" data-preset="popArt">Pop Art</button>
+              <button class="preset-btn fade-chip" data-preset="fade">Fade</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-view" id="aiPanel">
+          <div class="panel-heading ai-heading">
+            <span class="panel-icon">🤖</span>
+            <div>
+              <h2>AI Studio</h2>
+              <p>Najdôležitejšie WOW funkcie aplikácie.</p>
+            </div>
+          </div>
+
+          <div class="ai-hero-card">
+            <h3>✨ AI Remove Background</h3>
+            <p>Vyber obrázkovú vrstvu a odstráň jej pozadie priamo v prehliadači.</p>
+            <button id="removeSelectedBgBtn" class="ai-btn full-btn">Odstrániť pozadie vrstvy</button>
+          </div>
+
+          <div class="ai-hero-card">
+            <h3>🤖 Smart Meme Generator</h3>
+            <p>Aplikácia automaticky pridá meme text ako upraviteľné vrstvy.</p>
+
+            <label for="memeStyle">Štýl meme</label>
+            <select id="memeStyle">
+              <option value="random">Random meme</option>
+              <option value="school">School stress</option>
+              <option value="programmer">Programmer mood</option>
+              <option value="pov">POV</option>
+              <option value="beforeAfter">Before / After</option>
+              <option value="wow">WOW efekt</option>
+            </select>
+
+            <button id="generateMemeBtn" class="ai-btn full-btn">Vygenerovať meme</button>
+          </div>
+
+          <div class="hint-box ai-hint">
+            <strong>Najlepší workflow:</strong> nastav farebné pozadie, pridaj osobu bez pozadia, vlož meme text a exportuj výsledok.
+          </div>
+        </section>
+
+        <section class="panel-view" id="exportPanel">
+          <div class="panel-heading">
+            <span class="panel-icon">⬇️</span>
+            <div>
+              <h2>Export</h2>
+              <p>Ulož hotový obrázok ako PNG.</p>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <label for="fileNameInput">Názov exportovaného súboru</label>
+            <input type="text" id="fileNameInput" placeholder="napr. moj-edit" maxlength="50" />
+
+            <button id="downloadBtnPanel" class="download-btn full-btn">Stiahnuť PNG</button>
+            <button id="resetBtn" class="danger-btn full-btn">Resetovať celý editor</button>
+          </div>
+
+          <div class="hint-box">
+            Export skryje výberový rámik vrstvy, takže výsledný obrázok bude čistý.
+          </div>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
